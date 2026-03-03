@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Age Calculator 3.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#6a11cb,#2575fc,#00c6ff,#764ba2);
+background-size:400% 400%;
+animation:gradient 10s ease infinite;
+color:white;
+transition:0.5s;
+}
+
+.dark{background:#111;}
+
+.container{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(15px);
+padding:25px;
+border-radius:20px;
+width:360px;
+text-align:center;
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
+animation:fadeIn 1.2s ease;
+}
+
+h1{font-size:20px;}
+.dev{font-size:12px;margin-bottom:10px;opacity:0.8;}
+
+#clock{font-size:12px;margin-bottom:10px;}
+
+input,button{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+font-size:14px;
+}
+
+button{
+background:white;
+color:#2575fc;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{transform:scale(1.05)}
+
+.result{margin-top:10px;font-size:13px;line-height:1.6}
+
+.progress{
+height:8px;
+background:#ffffff50;
+border-radius:10px;
+margin-top:8px;
+overflow:hidden;
+}
+
+.progress-bar{
+height:100%;
+background:white;
+width:0%;
+transition:1s;
+}
+
+.toggle{
+margin-top:10px;
+font-size:12px;
+cursor:pointer;
+text-decoration:underline;
+}
+
+@keyframes gradient{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Age Calculator 3.0</h1>
+<div class="dev">Developer by <b>Nagmani Yadav</b></div>
+
+<div id="clock"></div>
+
+<input type="text" id="username" placeholder="Enter Your Name">
+<input type="date" id="dob">
+<button onclick="calculateAge()">Calculate Age</button>
+
+<div class="result" id="result"></div>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="toggle" onclick="toggleMode()">Toggle Dark / Light Mode</div>
+</div>
+
+<script>
+
+// Save Name on Load
+window.onload=function(){
+if(localStorage.getItem("name")){
+document.getElementById("username").value=localStorage.getItem("name");
+}
+}
+
+// Live Clock
+setInterval(()=>{
+document.getElementById("clock").innerHTML=new Date().toLocaleString();
+},1000);
+
+function calculateAge(){
+
+let name=document.getElementById("username").value;
+let dob=new Date(document.getElementById("dob").value);
+let today=new Date();
+
+if(!dob.getTime()){
+alert("Select Date of Birth");
+return;
+}
+
+localStorage.setItem("name",name);
+
+let years=today.getFullYear()-dob.getFullYear();
+let months=today.getMonth()-dob.getMonth();
+let days=today.getDate()-dob.getDate();
+
+if(days<0){
+months--;
+days+=new Date(today.getFullYear(),today.getMonth(),0).getDate();
+}
+
+if(months<0){
+years--;
+months+=12;
+}
+
+let totalDays=Math.floor((today-dob)/(1000*60*60*24));
+let totalHours=totalDays*24;
+
+// Next Birthday
+let nextBirthday=new Date(today.getFullYear(),dob.getMonth(),dob.getDate());
+if(nextBirthday<today){
+nextBirthday.setFullYear(today.getFullYear()+1);
+}
+
+let daysLeft=Math.ceil((nextBirthday-today)/(1000*60*60*24));
+
+// Progress Calculation
+let progress=((365-daysLeft)/365)*100;
+document.getElementById("progressBar").style.width=progress+"%";
+
+document.getElementById("result").innerHTML=
+`
+<b>Hello ${name}</b><br><br>
+<b>Age:</b> ${years} Years ${months} Months ${days} Days<br>
+<b>Total Days:</b> ${totalDays}<br>
+<b>Total Hours:</b> ${totalHours}<br>
+<b>Next Birthday In:</b> ${daysLeft} Days 🎂
+`;
+}
+
+function toggleMode(){
+document.body.classList.toggle("dark");
+}
+
+</script>
+
+</body>
+</html>
